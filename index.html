@@ -445,6 +445,25 @@ button:active { transform: scale(0.97); transition: transform 0.1s; }
   text-transform: uppercase; color: #EDE0C8; margin-bottom: 10px;
 }
 .hand-privacy-sub { font-size: 14px; color: #6B5F52; line-height: 1.6; margin-bottom: 32px; max-width: 260px; }
+
+.hand-reveal-item.hit { border-color: rgba(237,224,200,0.45); }
+.hand-verdict, .hand-win {
+  font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 1px;
+  color: #EDE0C8; text-align: center; margin: 16px 0 4px;
+}
+.hand-win { font-size: 30px; margin-top: 24px; }
+.hand-defend {
+  margin-top: 14px; padding: 16px 18px; border-radius: 12px;
+  border: 1px dashed rgba(237,224,200,0.25); text-align: center;
+}
+.hand-defend-title { font-family: 'Anton', sans-serif; font-size: 20px; color: #EDE0C8; margin-bottom: 4px; }
+.hand-defend-sub { font-size: 13px; color: #9A8E7E; line-height: 1.5; margin-bottom: 10px; }
+.hand-defend-clock { font-family: 'Anton', sans-serif; font-size: 40px; color: #EDE0C8; margin-bottom: 8px; }
+.btn-defend {
+  padding: 10px 22px; border-radius: 50px; background: none;
+  border: 1px solid rgba(237,224,200,0.3); color: #EDE0C8;
+  font-family: 'Anton', sans-serif; letter-spacing: 2px;
+}
 </style>
 </head>
 <body>
@@ -650,9 +669,12 @@ button:active { transform: scale(0.97); transition: transform 0.1s; }
   <div class="screen hidden" id="handScreen">
     <!-- Header -->
     <div class="hand-header">
-      <button class="hand-exit" onclick="showModeSelect()">&#8592; Exit</button>
+      <button class="hand-exit" onclick="stopDefendTimer();showModeSelect()">&#8592; Exit</button>
       <span class="hand-round-label" id="handRound"></span>
     </div>
+
+    <!-- Pass-the-phone screen -->
+    <div class="hand-privacy hidden" id="handPass"></div>
 
     <!-- Play area (pick + reveal) -->
     <div class="hand-play" id="handPlay">
@@ -910,7 +932,13 @@ function p2() { return players.p2 || (lang === "sv" ? "Spelare 2" : "Player 2");
 // Replace {p1} and {p2} tokens in card text with actual player names
 function cardText(card, isSv) {
   var t = isSv ? card.sv : card.en;
-  return t.replace(/\{p1\}/g, p1()).replace(/\{p2\}/g, p2());
+  // {me} = this round's answerer, {you} = the guesser (hand mode); fallback p1/p2
+  var me = p1(), you = p2();
+  if (typeof gameMode !== 'undefined' && gameMode === 'hand' && handState.round) {
+    me = hsName(hsAnswerer()); you = hsName(hsGuesser());
+  }
+  return t.replace(/\{p1\}/g, p1()).replace(/\{p2\}/g, p2())
+          .replace(/\{me\}/g, me).replace(/\{you\}/g, you);
 }
 
 function u() { return UI[lang]; }
@@ -1002,10 +1030,10 @@ function showModeSelect() {
   document.getElementById('modeBackLabel').textContent = isSv ? 'Tillbaka' : 'Back';
   document.getElementById('modeHeading').textContent = isSv ? 'VÄLJ LÄGE' : 'CHOOSE MODE';
   document.getElementById('modeDesc').textContent = isSv ? 'Hur vill ni spela ikväll?' : 'How do you want to play tonight?';
-  document.getElementById('modeHandTitle').textContent = isSv ? 'HAND-LÄGE' : 'HAND MODE';
+  document.getElementById('modeHandTitle').textContent = isSv ? 'GISSA PARTNERN' : 'READ YOUR PARTNER';
   document.getElementById('modeHandDesc').textContent = isSv
-    ? 'Välj ett svar från 5 kort. Avslöja och jämför.'
-    : 'Pick an answer from 5 cards. Reveal and compare.';
+    ? 'En väljer i hemlighet, den andra gissar. Först till 7.'
+    : 'One picks in secret, the other guesses. First to 7.';
   document.getElementById('modeDiscussTitle').textContent = isSv ? 'DISKUTERA' : 'DISCUSS';
   document.getElementById('modeDiscussDesc').textContent = isSv
     ? 'Dra ett kort och prata om det. Inga svar krävs.'
@@ -1131,41 +1159,49 @@ function renderDone() {
 
 function replay() { startGame(currentMood); }
 
-// ── HAND MODE ──
+// ── HAND MODE: GISSA PARTNERN ──
+// Each round one player is the "answerer" (picks their honest card in secret),
+// the other is the "guesser" (tries to pick the same card). Roles alternate.
+// Correct guess = +1 to guesser. Miss = answerer must defend their pick.
 var gameMode = 'classic';
+var WIN_SCORE = 7;
+var DEFEND_SECONDS = 20;
 var handState = {
   promptDeck: [],
   answerDeck: [],
-  sharedHand: [],   // both players pick from the same 5 cards
-  p1Pick: null,
-  p2Pick: null,
+  sharedHand: [],
+  answerPick: null,
+  guessPick: null,
   prompt: null,
-  phase: 'p1pick', // 'p1pick' | 'p2pick' | 'reveal'
-  round: 1
+  phase: 'pass-answer', // 'pass-answer' | 'answer' | 'pass-guess' | 'guess' | 'reveal'
+  round: 1,
+  scores: { p1: 0, p2: 0 }
 };
+var defendTimer = null;
+
+function hsAnswerer() { return handState.round % 2 === 1 ? 'p1' : 'p2'; }
+function hsGuesser() { return hsAnswerer() === 'p1' ? 'p2' : 'p1'; }
+function hsName(key) { return key === 'p1' ? p1() : p2(); }
 
 function dealHandCards(n, accepts, skip) {
-  // Deal n answer cards whose type matches the prompt's accepts list,
-  // excluding answers the prompt skips (skip holds indices into ANSWERS)
   var skipCards = (skip || []).map(function(i) { return ANSWERS[i]; });
   var hand = [];
   var tries = 0;
   while (hand.length < n && tries < 200) {
     if (handState.answerDeck.length === 0) {
-      handState.answerDeck = shuffle(ANSWERS.slice());
+      handState.answerDeck = shuffle(handState.answerPool.slice());
     }
     var card = handState.answerDeck.pop();
-    if ((!accepts || accepts.indexOf(card.type) !== -1) && skipCards.indexOf(card) === -1) {
+    if ((!accepts || accepts.indexOf(card.type) !== -1) && skipCards.indexOf(card) === -1 && hand.indexOf(card) === -1) {
       hand.push(card);
     }
     tries++;
   }
-  // Fallback: if we couldn't find enough matching cards, fill from full deck
   if (hand.length < n) {
     var fallback = shuffle(ANSWERS.slice());
     while (hand.length < n && fallback.length > 0) {
       var fb = fallback.pop();
-      if (skipCards.indexOf(fb) === -1) hand.push(fb);
+      if (skipCards.indexOf(fb) === -1 && hand.indexOf(fb) === -1) hand.push(fb);
     }
   }
   return hand;
@@ -1176,137 +1212,186 @@ function initHandMode(mood) {
   var filterCards = function(arr) {
     if (mood === 'mix') return arr.slice();
     var filtered = arr.filter(function(c){ return c.mood === mood || c.mood === 'mix'; });
-    return filtered.length >= 5 ? filtered : arr.slice(); // fallback to all if too few
+    return filtered.length >= 5 ? filtered : arr.slice();
   };
-  handState.promptDeck = shuffle(filterCards(PROMPTS));
-  handState.answerDeck = shuffle(filterCards(ANSWERS));
-  handState.prompt = handState.promptDeck.pop();
-  handState.sharedHand = dealHandCards(5, handState.prompt.accepts, handState.prompt.skip);
-  handState.p1Pick = null;
-  handState.p2Pick = null;
-  handState.phase = 'p1pick';
-  handState.round = 1;
+  handState.promptPool = filterCards(PROMPTS);
+  handState.answerPool = filterCards(ANSWERS);
+  handState.promptDeck = shuffle(handState.promptPool.slice());
+  handState.answerDeck = shuffle(handState.answerPool.slice());
+  handState.scores = { p1: 0, p2: 0 };
+  handState.round = 0;
   showScreen('handScreen');
-  renderHand();
+  nextHandRound();
+}
+
+function stopDefendTimer() {
+  if (defendTimer) { clearInterval(defendTimer); defendTimer = null; }
+}
+
+function startDefendTimer() {
+  stopDefendTimer();
+  var left = DEFEND_SECONDS;
+  var el = document.getElementById('defendClock');
+  var btn = document.getElementById('defendBtn');
+  if (btn) btn.classList.add('hidden');
+  if (el) el.textContent = left;
+  defendTimer = setInterval(function() {
+    left--;
+    var e = document.getElementById('defendClock');
+    if (!e) { stopDefendTimer(); return; }
+    e.textContent = left > 0 ? left : (lang === 'sv' ? 'TIDEN ÄR UTE' : 'TIME’S UP');
+    if (left <= 0) stopDefendTimer();
+  }, 1000);
+}
+
+function handWinner() {
+  var s = handState.scores;
+  if (s.p1 >= WIN_SCORE) return 'p1';
+  if (s.p2 >= WIN_SCORE) return 'p2';
+  return null;
 }
 
 function renderHand() {
   var isSv = lang === 'sv';
   var hs = handState;
+  var ans = hsAnswerer(), gss = hsGuesser();
 
-  document.getElementById('handRound').textContent = (isSv ? 'RUNDA ' : 'ROUND ') + hs.round;
-  document.getElementById('handPromptText').innerHTML = cardText(hs.prompt, isSv).replace(/___/g, '<span class="blank-slot"></span>');
+  document.getElementById('handRound').textContent =
+    (isSv ? 'RUNDA ' : 'ROUND ') + hs.round + '  ·  ' +
+    p1().toUpperCase() + ' ' + hs.scores.p1 + ' – ' + hs.scores.p2 + ' ' + p2().toUpperCase();
+  document.getElementById('handPromptText').innerHTML =
+    cardText(hs.prompt, isSv).replace(/___/g, '<span class="blank-slot"></span>');
 
   var turnLabel = document.getElementById('handTurnLabel');
   var cardsEl = document.getElementById('handCards');
   var revealEl = document.getElementById('handReveal');
   var contBtn = document.getElementById('handContinueBtn');
+  var passEl = document.getElementById('handPass');
+  var playEl = document.getElementById('handPlay');
 
-  if (hs.phase === 'p1pick' || hs.phase === 'p2pick') {
-    var isP1 = hs.phase === 'p1pick';
-    var name = isP1
-      ? (players.p1 || (isSv ? 'Spelare 1' : 'Player 1'))
-      : (players.p2 || (isSv ? 'Spelare 2' : 'Player 2'));
-    var pickedIdx = isP1 ? hs.p1Pick : hs.p2Pick;
+  // Pass screens hide the cards completely
+  if (hs.phase === 'pass-answer' || hs.phase === 'pass-guess') {
+    var who = hs.phase === 'pass-answer' ? ans : gss;
+    var sub = hs.phase === 'pass-answer'
+      ? (isSv ? 'Du väljer ditt ÄRLIGA svar. ' + hsName(gss) + ' ska försöka gissa det.'
+              : 'Pick your HONEST answer. ' + hsName(gss) + ' will try to guess it.')
+      : (isSv ? 'Vad valde ' + hsName(ans) + '? Inget tjuvkikande på ansiktet.'
+              : 'What did ' + hsName(ans) + ' pick? No reading their face.');
+    passEl.innerHTML = '<div class="hand-privacy-icon">' + (hs.phase === 'pass-answer' ? '🤫' : '🔍') + '</div>'
+      + '<div class="hand-privacy-title">' + (isSv ? 'Ge telefonen till ' : 'Pass to ') + hsName(who) + '</div>'
+      + '<div class="hand-privacy-sub">' + sub + '</div>'
+      + '<button class="btn-hand-continue" onclick="handContinue()">' + (isSv ? 'JAG ÄR REDO' : 'I’M READY') + '</button>';
+    passEl.classList.remove('hidden');
+    playEl.classList.add('hidden');
+    return;
+  }
+  passEl.classList.add('hidden');
+  playEl.classList.remove('hidden');
 
+  if (hs.phase === 'answer' || hs.phase === 'guess') {
+    var isAns = hs.phase === 'answer';
+    var pickedIdx = isAns ? hs.answerPick : hs.guessPick;
     turnLabel.className = 'hand-turn-heading';
-    turnLabel.textContent = name + (isSv ? ' \u2014 v\u00e4lj ditt kort' : '\u2019s turn \u2014 pick your card');
-
+    turnLabel.textContent = isAns
+      ? (isSv ? hsName(ans) + ': ditt ärliga svar' : hsName(ans) + ': your honest answer')
+      : (isSv ? hsName(gss) + ': vad valde ' + hsName(ans) + '?' : hsName(gss) + ': what did ' + hsName(ans) + ' pick?');
     var html = '';
     for (var j = 0; j < hs.sharedHand.length; j++) {
-      var card = hs.sharedHand[j];
-      var text = cardText(card, isSv);
       var cls = (pickedIdx === j) ? 'hand-card picked' : 'hand-card';
-      html += '<button class="' + cls + '" onclick="handPickCard(' + j + ')">' + text + '</button>';
+      html += '<button class="' + cls + '" onclick="handPickCard(' + j + ')">' + cardText(hs.sharedHand[j], isSv) + '</button>';
     }
     cardsEl.innerHTML = html;
     cardsEl.classList.remove('hidden');
     revealEl.innerHTML = '';
     revealEl.classList.add('hidden');
-
     if (pickedIdx !== null) {
-      contBtn.innerHTML = isSv ? 'BEKR\u00c4FTA &#10003;' : 'CONFIRM &#10003;';
+      contBtn.innerHTML = isSv ? 'LÅS IN &#10003;' : 'LOCK IN &#10003;';
       contBtn.classList.remove('hidden');
     } else {
       contBtn.classList.add('hidden');
     }
-
-  } else if (hs.phase === 'reveal') {
-    var name1 = players.p1 || (isSv ? 'Spelare 1' : 'Player 1');
-    var name2r = players.p2 || (isSv ? 'Spelare 2' : 'Player 2');
-    var isMatch = hs.p1Pick === hs.p2Pick;
-
-    cardsEl.innerHTML = '';
-    cardsEl.classList.add('hidden');
-
-    var p1card = hs.sharedHand[hs.p1Pick];
-    var p2card = hs.sharedHand[hs.p2Pick];
-
-    if (isMatch) {
-      turnLabel.className = 'hand-turn-heading reveal-heading';
-      turnLabel.textContent = isSv ? '\uD83C\uDFC5 SAMMA KORT!' : '\uD83C\uDFC5 SAME CARD!';
-      revealEl.innerHTML = '<div class="hand-reveal-row">'
-        + '<div class="hand-reveal-item" style="border-color:rgba(237,224,200,0.35);text-align:center;">'
-        + '<div class="hand-reveal-name" style="text-align:center;">' + name1.toUpperCase() + ' &amp; ' + name2r.toUpperCase() + '</div>'
-        + '<div class="hand-reveal-text" style="text-align:center;">' + cardText(p1card, isSv) + '</div>'
-        + '</div></div>';
-    } else {
-      turnLabel.className = 'hand-turn-heading reveal-heading';
-      turnLabel.textContent = isSv ? 'AVSL\u00d6JA' : 'REVEAL';
-      revealEl.innerHTML = '<div class="hand-reveal-row">'
-        + '<div class="hand-reveal-item"><div class="hand-reveal-name">' + name1.toUpperCase() + '</div>'
-        + '<div class="hand-reveal-text">' + cardText(p1card, isSv) + '</div></div>'
-        + '<div class="hand-reveal-item"><div class="hand-reveal-name">' + name2r.toUpperCase() + '</div>'
-        + '<div class="hand-reveal-text">' + cardText(p2card, isSv) + '</div></div>'
-        + '</div>';
-    }
-    revealEl.classList.remove('hidden');
-
-    contBtn.textContent = isSv ? 'N\u00c4STA RUNDA \u2192' : 'NEXT ROUND \u2192';
-    contBtn.classList.remove('hidden');
+    return;
   }
+
+  // Reveal
+  var hit = hs.answerPick === hs.guessPick;
+  var aCard = hs.sharedHand[hs.answerPick];
+  var gCard = hs.sharedHand[hs.guessPick];
+  cardsEl.innerHTML = '';
+  cardsEl.classList.add('hidden');
+  turnLabel.className = 'hand-turn-heading';
+  var out = '';
+  if (hit) {
+    turnLabel.textContent = isSv ? '🎯 PRICK!' : '🎯 NAILED IT!';
+    out += '<div class="hand-reveal-row"><div class="hand-reveal-item hit">'
+      + '<div class="hand-reveal-name">' + hsName(ans).toUpperCase() + ' &amp; ' + hsName(gss).toUpperCase() + '</div>'
+      + '<div class="hand-reveal-text">' + cardText(aCard, isSv) + '</div></div></div>'
+      + '<div class="hand-verdict">+1 ' + (isSv ? 'till ' : 'to ') + hsName(gss) + '</div>';
+  } else {
+    turnLabel.textContent = isSv ? '❌ MISS!' : '❌ MISSED!';
+    out += '<div class="hand-reveal-row">'
+      + '<div class="hand-reveal-item hit"><div class="hand-reveal-name">' + hsName(ans).toUpperCase() + (isSv ? ' VALDE' : ' PICKED') + '</div>'
+      + '<div class="hand-reveal-text">' + cardText(aCard, isSv) + '</div></div>'
+      + '<div class="hand-reveal-item"><div class="hand-reveal-name">' + hsName(gss).toUpperCase() + (isSv ? ' GISSADE' : ' GUESSED') + '</div>'
+      + '<div class="hand-reveal-text">' + cardText(gCard, isSv) + '</div></div></div>'
+      + '<div class="hand-defend">'
+      + '<div class="hand-defend-title">' + (isSv ? hsName(ans) + ', försvara ditt val!' : hsName(ans) + ', defend your pick!') + '</div>'
+      + '<div class="hand-defend-sub">' + (isSv ? hsName(gss) + ' får förklara varför hen trodde fel också.' : hsName(gss) + ' explains their wrong guess too.') + '</div>'
+      + '<div class="hand-defend-clock" id="defendClock">' + DEFEND_SECONDS + '</div>'
+      + '<button class="btn-defend" id="defendBtn" onclick="startDefendTimer()">' + (isSv ? 'STARTA ' : 'START ') + DEFEND_SECONDS + 's</button>'
+      + '</div>';
+  }
+  var win = handWinner();
+  if (win) {
+    out += '<div class="hand-win">🏆 ' + hsName(win).toUpperCase() + (isSv ? ' VINNER' : ' WINS') + '</div>'
+      + '<div class="hand-defend-sub" style="text-align:center">' + (isSv ? 'Förloraren bestämmer inte vad som händer härnäst.' : 'The loser doesn’t get a say in what happens next.') + '</div>';
+  }
+  revealEl.innerHTML = out;
+  revealEl.classList.remove('hidden');
+  contBtn.textContent = win ? (isSv ? 'SPELA IGEN' : 'PLAY AGAIN') : (isSv ? 'NÄSTA RUNDA →' : 'NEXT ROUND →');
+  contBtn.classList.remove('hidden');
 }
 
 function handPickCard(idx) {
   var hs = handState;
-  if (hs.phase === 'p1pick') {
-    hs.p1Pick = idx;
-    renderHand();
-  } else if (hs.phase === 'p2pick') {
-    hs.p2Pick = idx;
-    renderHand();
-  }
+  if (hs.phase === 'answer') hs.answerPick = idx;
+  else if (hs.phase === 'guess') hs.guessPick = idx;
+  renderHand();
 }
 
 function handContinue() {
   var hs = handState;
-  if (hs.phase === 'p1pick' && hs.p1Pick !== null) {
-    hs.phase = 'p2pick';
-    renderHand();
-  } else if (hs.phase === 'p2pick' && hs.p2Pick !== null) {
+  if (hs.phase === 'pass-answer') { hs.phase = 'answer'; }
+  else if (hs.phase === 'answer' && hs.answerPick !== null) { hs.phase = 'pass-guess'; }
+  else if (hs.phase === 'pass-guess') { hs.phase = 'guess'; }
+  else if (hs.phase === 'guess' && hs.guessPick !== null) {
     hs.phase = 'reveal';
-    renderHand();
-  } else if (hs.phase === 'reveal') {
-    nextHandRound();
+    if (hs.answerPick === hs.guessPick) hs.scores[hsGuesser()]++;
   }
+  else if (hs.phase === 'reveal') {
+    stopDefendTimer();
+    if (handWinner()) { initHandMode(currentMood); return; }
+    nextHandRound(); return;
+  }
+  renderHand();
+  window.scrollTo(0, 0);
 }
 
 function nextHandRound() {
   var hs = handState;
-  if (hs.promptDeck.length === 0) {
-    hs.promptDeck = shuffle(PROMPTS.slice());
-  }
+  stopDefendTimer();
+  if (hs.promptDeck.length === 0) hs.promptDeck = shuffle(hs.promptPool.slice());
   hs.prompt = hs.promptDeck.pop();
   hs.sharedHand = dealHandCards(5, hs.prompt.accepts, hs.prompt.skip);
-  hs.p1Pick = null;
-  hs.p2Pick = null;
-  hs.phase = 'p1pick';
+  hs.answerPick = null;
+  hs.guessPick = null;
+  hs.phase = 'pass-answer';
   hs.round++;
-  // Clear stale DOM before re-render
   document.getElementById('handReveal').innerHTML = '';
   document.getElementById('handReveal').classList.add('hidden');
   document.getElementById('handCards').innerHTML = '';
   renderHand();
+  window.scrollTo(0, 0);
 }
 
 // ── HAND MODE UI labels (update on lang toggle) ──
