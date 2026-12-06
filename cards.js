@@ -1,6 +1,7 @@
 // ── AFTER HOURS — CARD DATA ──
 // Blanks: ___ in prompts are rendered as highlighted gaps
 // Name tokens: {p1} and {p2} replaced with player names at runtime
+// Hand mode (Gissa partnern): {me} = this round's answerer, {you} = the guesser
 // Mood tags: "fun" | "deep" | "spicy" | "mix"
 // Grammar lanes: "np" | "gp" | "qf" | "ap"
 // Prompts have "accepts" — which answer types they pair with
@@ -71,7 +72,50 @@ var PROMPTS = [
   { mood:"mix", accepts:["qf"], en:"If our relationship had a tagline it would be “___”", sv:"Om vårt förhållande hade en tagline skulle det vara “___”" },
   { mood:"mix", accepts:["ap"], en:"After a long day, {p1} gets very ___", sv:"Efter en lång dag blir {p1} väldigt ___" },
   { mood:"mix", accepts:["ap"], en:"Our energy as a couple is best described as ___", sv:"Vår energi som par beskrivs bäst som ___" },
-  { mood:"mix", accepts:["ap"], en:"When {p2} hasn’t eaten in four hours, they become ___", sv:"När {p2} inte ätit på fyra timmar blir de ___" }
+  { mood:"mix", accepts:["ap"], en:"When {p2} hasn’t eaten in four hours, they become ___", sv:"När {p2} inte ätit på fyra timmar blir de ___" },
+  // ── BATCH 6 · Gissa partnern: questions about {me} (2026-12-06) ──
+  { mood:"spicy", accepts:["np"], en:"{me}’s most shameful fantasy involves ___", sv:"{me}s mest skamliga fantasi involverar ___" },
+  { mood:"mix", accepts:["np"], en:"What {me} is really thinking about at dinner with the in-laws is ___", sv:"Det {me} egentligen tänker på under middagar med svärföräldrarna är ___" },
+  { mood:"spicy", accepts:["np"], en:"{me}’s incognito tab is mostly about ___", sv:"{me}s inkognitoflik handlar mest om ___" },
+  { mood:"mix", accepts:["np"], en:"Mention ___ and {me} goes red to the ears", sv:"Nämn ___ så blir {me} röd om öronen" },
+  { mood:"spicy", accepts:["np"], en:"{me} gets worryingly turned on by ___", sv:"{me} blir oroväckande upphetsad av ___" },
+  { mood:"mix", accepts:["np"], en:"{me} blames the wine, but really it was ___", sv:"{me} skyller på vinet, men egentligen var det ___" },
+  { mood:"spicy", accepts:["np"], en:"{me} in bed, according to one disappointed critic: “Promising start, then mostly ___.”", sv:"{me} i sängen, enligt en besviken recensent: ”Lovande start, sedan mest ___.”" },
+  { mood:"mix", accepts:["np"], en:"On {me}’s gravestone: “Loved, missed, and never forgiven for ___.”", sv:"På {me}s gravsten: ”Älskad, saknad och aldrig förlåten för ___.”" },
+  { mood:"mix", accepts:["np"], en:"{me} has an unhealthy relationship with ___", sv:"{me} har en osund relation till ___" },
+  { mood:"mix", accepts:["np"], en:"{me}’s therapist has heard far too much about ___", sv:"{me}s terapeut har hört alldeles för mycket om ___" },
+  { mood:"mix", accepts:["np"], en:"___ is the reason {me} is smiling like that", sv:"Det är ___ som får {me} att le så där för sig själv" },
+  { mood:"mix", accepts:["np"], en:"{me} lost all dignity at the last office party, thanks to ___", sv:"{me} tappade värdigheten på förra firmafesten, tack vare ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me} says “headache”. {me} means: ___", sv:"{me} säger ”huvudvärk”. {me} menar: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me}’s idea of foreplay: ___", sv:"{me}s uppfattning om förspel: ___" },
+  { mood:"mix", accepts:["gp"], en:"{me}’s secret talent, the one that can’t go on a résumé: ___", sv:"{me}s hemliga talang, den som inte går att skriva i ett CV: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"What {me} wants most but would never put on the wish list: ___", sv:"Det {me} önskar sig mest men aldrig skulle skriva på önskelistan: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"{me} + two glasses of wine = ___", sv:"{me} + två glas vin = ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me}’s plan for tonight, if {you} would just stop talking: ___", sv:"{me}s plan för kvällen, om {you} bara kunde sluta prata: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"The in-laws have finally left. {me}’s first thought: ___", sv:"Svärföräldrarna har äntligen åkt hem. {me}s första tanke: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"What {me} gets up to when {you} is away: ___", sv:"Det {me} ägnar sig åt när {you} är bortrest: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"What actually made {me} fall for {you}: ___", sv:"Det som faktiskt fick {me} att falla för {you}: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"What gets {me} going in three seconds flat: ___", sv:"Det som får {me} att gå igång på tre sekunder: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me} gets a hall pass for one weekend. It goes on: ___", sv:"{me} får frikort en helg. Det går åt till: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"The thing {me} thinks about at least once a day but never says out loud: ___", sv:"Det {me} tänker på minst en gång om dagen men aldrig säger högt: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"{me}’s worst idea after midnight, all categories: ___", sv:"{me}s sämsta idé efter midnatt, alla kategorier: ___" },
+  { mood:"spicy", accepts:["gp"], en:"{me} gets in the mood by ___", sv:"{me} kommer i stämning av att ___" },
+  { mood:"mix", accepts:["gp"], en:"{me} would give up a whole week of vacation for ___", sv:"{me} skulle offra en hel semestervecka för att få ___" },
+  { mood:"mix", accepts:["gp"], en:"{me}’s secret hobby is ___", sv:"{me}s hemliga hobby är att ___" },
+  { mood:"mix", accepts:["gp"], en:"Nobody would guess it, but {me} loves ___", sv:"Ingen skulle tro det, men {me} älskar att ___" },
+  { mood:"mix", accepts:["gp"], en:"{me} has sworn off ___ for good", sv:"{me} har lovat sig själv att aldrig mer ___" },
+  { mood:"spicy", accepts:["qf"], en:"{me}’s most-used line in the bedroom: “___”", sv:"{me}s mest använda replik i sovrummet: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"The text {me} wrote to {you} but accidentally sent to the boss: “___”", sv:"Sms:et {me} skrev till {you} men råkade skicka till chefen: ”___”" },
+  { mood:"spicy", accepts:["qf"], en:"{me}’s safe word should really be “___”", sv:"{me}s stoppord borde egentligen vara ”___”" },
+  { mood:"mix", accepts:["qf"], en:"What {me} mumbles in their sleep: “___”", sv:"Det {me} mumlar i sömnen: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s pickup line that somehow worked on {you}: “___”", sv:"{me}s raggningsreplik som mot alla odds funkade på {you}: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s next tattoo, three drinks in: “___”", sv:"{me}s nästa tatuering, efter tre glas: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s last words, most likely: “___”", sv:"{me}s sista ord, med största sannolikhet: ”___”" },
+  { mood:"spicy", accepts:["ap"], en:"In bed, {me} is above all ___", sv:"I sängen är {me} framför allt ___" },
+  { mood:"mix", accepts:["ap"], en:"{me} after three glasses of wine: ___", sv:"{me} efter tre glas vin: ___" },
+  { mood:"mix", accepts:["ap"], en:"{me}, honestly described in a dating profile: ___", sv:"{me}, ärligt beskriven i en kontaktannons: ___" },
+  { mood:"spicy", accepts:["ap"], en:"Naked, {me} is ___", sv:"Naken är {me} ___" },
+  { mood:"mix", accepts:["ap"], en:"How the colleagues remember {me} from the office party: ___", sv:"Så minns kollegorna {me} från firmafesten: ___" }
 ];
 
 var ANSWERS = [

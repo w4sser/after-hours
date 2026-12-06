@@ -230,6 +230,9 @@ button { font-family: inherit; cursor: pointer; }
 #review-type { font-size: 10px; color: #6B5F52; padding: 2px 0; letter-spacing: 1px; }
 #review-sentence { font-size: 19px; line-height: 1.6; color: #EDE0C8; max-width: 560px; }
 #review-sentence strong { color: #F5EDD8; }
+#review-sentence-sv { font-size: 15px; line-height: 1.5; color: #B8AC98; max-width: 560px; font-style: italic; }
+#review-sentence-sv:empty { display: none; }
+#review-sentence-sv strong { color: #EDE0C8; }
 #review-done { text-align: center; color: #9A8E7E; font-size: 15px; line-height: 1.8; padding: 40px 0; }
 #review-buttons {
   display: grid;
@@ -351,6 +354,7 @@ button { font-family: inherit; cursor: pointer; }
       <span id="review-type"></span>
     </div>
     <div id="review-sentence"></div>
+    <div id="review-sentence-sv"></div>
     <div id="review-context"></div>
   </div>
   <div id="review-done" style="display:none;">All combos reviewed 🎉<br>Export cards.js to save your keepers.</div>
@@ -456,7 +460,50 @@ var PROMPTS = [
   { mood:"mix", accepts:["qf"], en:"If our relationship had a tagline it would be “___”", sv:"Om vårt förhållande hade en tagline skulle det vara “___”" },
   { mood:"mix", accepts:["ap"], en:"After a long day, {p1} gets very ___", sv:"Efter en lång dag blir {p1} väldigt ___" },
   { mood:"mix", accepts:["ap"], en:"Our energy as a couple is best described as ___", sv:"Vår energi som par beskrivs bäst som ___" },
-  { mood:"mix", accepts:["ap"], en:"When {p2} hasn’t eaten in four hours, they become ___", sv:"När {p2} inte ätit på fyra timmar blir de ___" }
+  { mood:"mix", accepts:["ap"], en:"When {p2} hasn’t eaten in four hours, they become ___", sv:"När {p2} inte ätit på fyra timmar blir de ___" },
+  // ── BATCH 6 · Gissa partnern: questions about {me} (2026-12-06) ──
+  { mood:"spicy", accepts:["np"], en:"{me}’s most shameful fantasy involves ___", sv:"{me}s mest skamliga fantasi involverar ___" },
+  { mood:"mix", accepts:["np"], en:"What {me} is really thinking about at dinner with the in-laws is ___", sv:"Det {me} egentligen tänker på under middagar med svärföräldrarna är ___" },
+  { mood:"spicy", accepts:["np"], en:"{me}’s incognito tab is mostly about ___", sv:"{me}s inkognitoflik handlar mest om ___" },
+  { mood:"mix", accepts:["np"], en:"Mention ___ and {me} goes red to the ears", sv:"Nämn ___ så blir {me} röd om öronen" },
+  { mood:"spicy", accepts:["np"], en:"{me} gets worryingly turned on by ___", sv:"{me} blir oroväckande upphetsad av ___" },
+  { mood:"mix", accepts:["np"], en:"{me} blames the wine, but really it was ___", sv:"{me} skyller på vinet, men egentligen var det ___" },
+  { mood:"spicy", accepts:["np"], en:"{me} in bed, according to one disappointed critic: “Promising start, then mostly ___.”", sv:"{me} i sängen, enligt en besviken recensent: ”Lovande start, sedan mest ___.”" },
+  { mood:"mix", accepts:["np"], en:"On {me}’s gravestone: “Loved, missed, and never forgiven for ___.”", sv:"På {me}s gravsten: ”Älskad, saknad och aldrig förlåten för ___.”" },
+  { mood:"mix", accepts:["np"], en:"{me} has an unhealthy relationship with ___", sv:"{me} har en osund relation till ___" },
+  { mood:"mix", accepts:["np"], en:"{me}’s therapist has heard far too much about ___", sv:"{me}s terapeut har hört alldeles för mycket om ___" },
+  { mood:"mix", accepts:["np"], en:"___ is the reason {me} is smiling like that", sv:"Det är ___ som får {me} att le så där för sig själv" },
+  { mood:"mix", accepts:["np"], en:"{me} lost all dignity at the last office party, thanks to ___", sv:"{me} tappade värdigheten på förra firmafesten, tack vare ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me} says “headache”. {me} means: ___", sv:"{me} säger ”huvudvärk”. {me} menar: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me}’s idea of foreplay: ___", sv:"{me}s uppfattning om förspel: ___" },
+  { mood:"mix", accepts:["gp"], en:"{me}’s secret talent, the one that can’t go on a résumé: ___", sv:"{me}s hemliga talang, den som inte går att skriva i ett CV: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"What {me} wants most but would never put on the wish list: ___", sv:"Det {me} önskar sig mest men aldrig skulle skriva på önskelistan: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"{me} + two glasses of wine = ___", sv:"{me} + två glas vin = ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me}’s plan for tonight, if {you} would just stop talking: ___", sv:"{me}s plan för kvällen, om {you} bara kunde sluta prata: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"The in-laws have finally left. {me}’s first thought: ___", sv:"Svärföräldrarna har äntligen åkt hem. {me}s första tanke: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"What {me} gets up to when {you} is away: ___", sv:"Det {me} ägnar sig åt när {you} är bortrest: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"What actually made {me} fall for {you}: ___", sv:"Det som faktiskt fick {me} att falla för {you}: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"What gets {me} going in three seconds flat: ___", sv:"Det som får {me} att gå igång på tre sekunder: ___" },
+  { mood:"spicy", accepts:["np","gp"], en:"{me} gets a hall pass for one weekend. It goes on: ___", sv:"{me} får frikort en helg. Det går åt till: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"The thing {me} thinks about at least once a day but never says out loud: ___", sv:"Det {me} tänker på minst en gång om dagen men aldrig säger högt: ___" },
+  { mood:"mix", accepts:["np","gp"], en:"{me}’s worst idea after midnight, all categories: ___", sv:"{me}s sämsta idé efter midnatt, alla kategorier: ___" },
+  { mood:"spicy", accepts:["gp"], en:"{me} gets in the mood by ___", sv:"{me} kommer i stämning av att ___" },
+  { mood:"mix", accepts:["gp"], en:"{me} would give up a whole week of vacation for ___", sv:"{me} skulle offra en hel semestervecka för att få ___" },
+  { mood:"mix", accepts:["gp"], en:"{me}’s secret hobby is ___", sv:"{me}s hemliga hobby är att ___" },
+  { mood:"mix", accepts:["gp"], en:"Nobody would guess it, but {me} loves ___", sv:"Ingen skulle tro det, men {me} älskar att ___" },
+  { mood:"mix", accepts:["gp"], en:"{me} has sworn off ___ for good", sv:"{me} har lovat sig själv att aldrig mer ___" },
+  { mood:"spicy", accepts:["qf"], en:"{me}’s most-used line in the bedroom: “___”", sv:"{me}s mest använda replik i sovrummet: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"The text {me} wrote to {you} but accidentally sent to the boss: “___”", sv:"Sms:et {me} skrev till {you} men råkade skicka till chefen: ”___”" },
+  { mood:"spicy", accepts:["qf"], en:"{me}’s safe word should really be “___”", sv:"{me}s stoppord borde egentligen vara ”___”" },
+  { mood:"mix", accepts:["qf"], en:"What {me} mumbles in their sleep: “___”", sv:"Det {me} mumlar i sömnen: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s pickup line that somehow worked on {you}: “___”", sv:"{me}s raggningsreplik som mot alla odds funkade på {you}: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s next tattoo, three drinks in: “___”", sv:"{me}s nästa tatuering, efter tre glas: ”___”" },
+  { mood:"mix", accepts:["qf"], en:"{me}’s last words, most likely: “___”", sv:"{me}s sista ord, med största sannolikhet: ”___”" },
+  { mood:"spicy", accepts:["ap"], en:"In bed, {me} is above all ___", sv:"I sängen är {me} framför allt ___" },
+  { mood:"mix", accepts:["ap"], en:"{me} after three glasses of wine: ___", sv:"{me} efter tre glas vin: ___" },
+  { mood:"mix", accepts:["ap"], en:"{me}, honestly described in a dating profile: ___", sv:"{me}, ärligt beskriven i en kontaktannons: ___" },
+  { mood:"spicy", accepts:["ap"], en:"Naked, {me} is ___", sv:"Naken är {me} ___" },
+  { mood:"mix", accepts:["ap"], en:"How the colleagues remember {me} from the office party: ___", sv:"Så minns kollegorna {me} från firmafesten: ___" }
 ];
 
 var ANSWERS = [
@@ -897,7 +944,7 @@ var ANSWERS = [
 ];
 
 // New AI-written answer candidates, rated in Review mode.
-// Stable ids: future batches continue numbering (c-351, ...). Never renumber.
+// Stable ids: future batches continue numbering (c-476, ...). Never renumber.
 // Approved batches are baked into ANSWERS and removed here (latest: 2026-07-04, iteration 5).
 var CANDIDATES = [
   { id:"c-001", mood:"fun", type:"np", en:"a laminated list of grievances", sv:"" },
@@ -1004,7 +1051,133 @@ var CANDIDATES = [
   { id:"c-347", mood:"fun", type:"gp", en:"narrating what the GPS should have said", sv:"" },
   { id:"c-348", mood:"fun", type:"gp", en:"aggressively agreeing for ten minutes straight", sv:"" },
   { id:"c-349", mood:"fun", type:"qf", en:"define 'on our way'", sv:"" },
-  { id:"c-350", mood:"fun", type:"ap", en:"punctual only to things that don't matter", sv:"" }
+  { id:"c-350", mood:"fun", type:"ap", en:"punctual only to things that don't matter", sv:"" },
+  // ── BATCH 6 · Gissa partnern: spicy/mix answers about {me}, Swedish included (2026-12-06) ──
+  { id:"c-351", mood:"spicy", type:"np", en:"{you}’s mom’s sofa", sv:"{you}s mammas soffa" },
+  { id:"c-352", mood:"spicy", type:"np", en:"the shared laundry room, Tuesday slot, 7 to 10", sv:"tvättstugan, tisdagspasset 19–22" },
+  { id:"c-353", mood:"spicy", type:"np", en:"the handyman who was “just going to check one thing”", sv:"hantverkaren som ”bara skulle kolla en grej”" },
+  { id:"c-354", mood:"spicy", type:"np", en:"the personal trainer who says “good, one more”", sv:"PT:n som säger ”bra, en till”" },
+  { id:"c-355", mood:"spicy", type:"np", en:"a windowless cabin on the overnight ferry", sv:"en insideshytt på Finlandsfärjan" },
+  { id:"c-356", mood:"spicy", type:"np", en:"the back seat of a Volvo station wagon", sv:"baksätet på en Volvo V70" },
+  { id:"c-357", mood:"mix", type:"np", en:"the dental hygienist’s strict voice", sv:"tandhygienistens stränga röst" },
+  { id:"c-358", mood:"mix", type:"np", en:"{you} in a hi-vis vest", sv:"{you} i varselväst" },
+  { id:"c-359", mood:"mix", type:"np", en:"a sauna with far too many colleagues", sv:"en bastu med alldeles för många kollegor" },
+  { id:"c-360", mood:"spicy", type:"np", en:"the guest room at {you}’s parents’, with walls like crispbread", sv:"gästrummet hos {you}s föräldrar, med väggar som knäckebröd" },
+  { id:"c-361", mood:"spicy", type:"np", en:"an air mattress that wheezes in rhythm", sv:"en luftmadrass som pyser i takt" },
+  { id:"c-362", mood:"spicy", type:"np", en:"a hoodie and nothing else", sv:"en munkjacka och ingenting annat" },
+  { id:"c-363", mood:"spicy", type:"np", en:"three quick ones and a slow one", sv:"tre snabba och en långsam" },
+  { id:"c-364", mood:"spicy", type:"np", en:"the massage gun that has never been near a shoulder", sv:"massagepistolen som aldrig har masserat en axel" },
+  { id:"c-365", mood:"mix", type:"np", en:"the colleague in Accounts who smells nice", sv:"kollegan på ekonomi som luktar gott" },
+  { id:"c-366", mood:"spicy", type:"np", en:"{you}’s ex, purely hypothetically", sv:"{you}s ex, rent hypotetiskt" },
+  { id:"c-367", mood:"mix", type:"np", en:"a Dane whispering numbers", sv:"en dansk som viskar siffror" },
+  { id:"c-368", mood:"mix", type:"np", en:"a northerner who doesn’t say a word all evening", sv:"en norrlänning som inte säger ett ord på hela kvällen" },
+  { id:"c-369", mood:"spicy", type:"np", en:"a 1978 porn mustache", sv:"en porrmustasch från 1978" },
+  { id:"c-370", mood:"spicy", type:"np", en:"an unexpectedly hot priest", sv:"en oväntat snygg präst" },
+  { id:"c-371", mood:"spicy", type:"np", en:"a receipt from a shop with no window display", sv:"ett kvitto från en butik som inte skyltar" },
+  { id:"c-372", mood:"spicy", type:"np", en:"Midsummer night behind the outhouse", sv:"midsommarnatten bakom dasset" },
+  { id:"c-373", mood:"mix", type:"np", en:"hangover dread and a cap that isn’t mine", sv:"fylleångest och en okänd keps" },
+  { id:"c-374", mood:"mix", type:"np", en:"a dramatic reading of the housing association bylaws", sv:"en högläsning ur bostadsrättsföreningens stadgar" },
+  { id:"c-375", mood:"mix", type:"np", en:"{you} vacuuming without being asked", sv:"{you} som dammsuger utan att bli tillsagd" },
+  { id:"c-376", mood:"mix", type:"np", en:"{you} reversing a trailer on the first try", sv:"{you} som backar med släp på första försöket" },
+  { id:"c-377", mood:"mix", type:"np", en:"a pair of far-too-tight cycling shorts", sv:"ett par alldeles för tajta cykelbyxor" },
+  { id:"c-378", mood:"spicy", type:"np", en:"chapter 14 of a book with a bare chest on the cover", sv:"kapitel 14 i en bok med bar överkropp på omslaget" },
+  { id:"c-379", mood:"spicy", type:"np", en:"a polyester nurse costume from the joke shop", sv:"en sjuksköterskedräkt i polyester från Buttericks" },
+  { id:"c-380", mood:"spicy", type:"np", en:"three minutes, apology included", sv:"tre minuter, inklusive ursäkt" },
+  { id:"c-381", mood:"mix", type:"np", en:"a calendar invite titled “sync”", sv:"en kalenderbokning som heter ”avstämning”" },
+  { id:"c-382", mood:"spicy", type:"np", en:"socks on, on principle", sv:"strumporna på, av princip" },
+  { id:"c-383", mood:"mix", type:"np", en:"the father-in-law’s moonshine", sv:"svärfars hemkörda" },
+  { id:"c-384", mood:"spicy", type:"np", en:"the cucumber that never made it into the salad", sv:"gurkan som aldrig kom med i salladen" },
+  { id:"c-385", mood:"mix", type:"np", en:"an eggplant emoji in the wrong group chat", sv:"en aubergine-emoji i fel gruppchatt" },
+  { id:"c-386", mood:"spicy", type:"np", en:"a pair of knee pads from the hardware store", sv:"ett par knäskydd från Biltema" },
+  { id:"c-387", mood:"spicy", type:"np", en:"a threesome that fell apart on logistics", sv:"en trekant som sprack på logistiken" },
+  { id:"c-388", mood:"spicy", type:"np", en:"the swingers’ club that was “just a bar”", sv:"swingersklubben som ”bara var en bar”" },
+  { id:"c-389", mood:"spicy", type:"np", en:"a safe word that sounds like an IKEA shelf", sv:"ett stoppord som låter som en IKEA-hylla" },
+  { id:"c-390", mood:"mix", type:"np", en:"a jumbo sausage in a bun", sv:"en tjock med bröd" },
+  { id:"c-391", mood:"spicy", type:"np", en:"lube at the supermarket self-checkout", sv:"glidmedel i självscanningen på ICA Maxi" },
+  { id:"c-392", mood:"mix", type:"np", en:"a date night that turned into a budget meeting", sv:"en dejtkväll som blev ett budgetmöte" },
+  { id:"c-393", mood:"mix", type:"np", en:"granny panties of the comfortable kind", sv:"mormorstrosor av det bekväma slaget" },
+  { id:"c-394", mood:"spicy", type:"np", en:"the courier who, for once, actually came", sv:"budet från Postnord, som faktiskt kom" },
+  { id:"c-395", mood:"spicy", type:"np", en:"the sheets that needed the hottest wash", sv:"lakanen som fick gå på 90 grader" },
+  { id:"c-396", mood:"spicy", type:"np", en:"{you}’s butt in those exact jeans", sv:"{you}s rumpa i just de där jeansen" },
+  { id:"c-397", mood:"spicy", type:"np", en:"the back entrance, after careful consideration", sv:"bakvägen, efter moget övervägande" },
+  { id:"c-398", mood:"spicy", type:"np", en:"dirty talk in a thick rural accent", sv:"snuskprat på bred skånska" },
+  { id:"c-399", mood:"mix", type:"np", en:"listings for houses we’ll never afford", sv:"Hemnet-annonser på hus vi aldrig får råd med" },
+  { id:"c-400", mood:"mix", type:"np", en:"{you}’s mom’s opinions", sv:"{you}s mammas åsikter" },
+  { id:"c-401", mood:"spicy", type:"np", en:"the thing that buzzed in the hand luggage at security", sv:"det som surrade i handbagaget i säkerhetskontrollen" },
+  { id:"c-402", mood:"spicy", type:"np", en:"the words “well done” in exactly the right tone", sv:"ordet ”duktig” i precis rätt tonläge" },
+  { id:"c-403", mood:"mix", type:"np", en:"{you}’s work phone voice", sv:"{you}s telefonröst från jobbet" },
+  { id:"c-404", mood:"mix", type:"np", en:"a spreadsheet with scores and comments", sv:"ett Excelark med betyg och kommentarer" },
+  { id:"c-405", mood:"spicy", type:"np", en:"a “yoga swing” off the classifieds, barely used", sv:"en ”yogagunga” från Blocket, knappt använd" },
+  { id:"c-406", mood:"spicy", type:"np", en:"the wrong name at the worst possible moment", sv:"fel namn vid sämsta tänkbara tillfälle" },
+  { id:"c-407", mood:"spicy", type:"np", en:"a slipped disc from an overambitious position", sv:"ett ryggskott i en alltför ambitiös ställning" },
+  { id:"c-408", mood:"mix", type:"np", en:"the cat, staying to watch", sv:"katten som sitter kvar och tittar" },
+  { id:"c-409", mood:"mix", type:"np", en:"a fart under the duvet at a delicate moment", sv:"en fis under täcket i ett känsligt läge" },
+  { id:"c-410", mood:"mix", type:"np", en:"what happened in Riga", sv:"det som hände i Riga" },
+  { id:"c-411", mood:"spicy", type:"np", en:"a stripper named Gary", sv:"en strippa som hette Conny" },
+  { id:"c-412", mood:"mix", type:"np", en:"a 26-year-old saying “wow, you’re that old?”", sv:"en tjugosexåring som säger ”oj, är du så gammal?”" },
+  { id:"c-413", mood:"spicy", type:"np", en:"a dry spell that deserves a weather warning", sv:"en torka som SMHI borde varna för" },
+  { id:"c-414", mood:"spicy", type:"np", en:"a text that starts “you awake?”", sv:"ett sms som börjar med ”sover du?”" },
+  { id:"c-415", mood:"mix", type:"np", en:"a bag of frozen peas, afterwards", sv:"en påse frysta ärtor, i efterhand" },
+  { id:"c-416", mood:"mix", type:"np", en:"morning breath and good intentions", sv:"morgonandedräkt och goda avsikter" },
+  { id:"c-417", mood:"spicy", type:"gp", en:"getting caught by a security guard", sv:"bli påkommen av en väktare" },
+  { id:"c-418", mood:"mix", type:"gp", en:"making out in a doorway like rent doesn’t exist", sv:"hångla i en port som om hyran inte fanns" },
+  { id:"c-419", mood:"spicy", type:"gp", en:"whispering filth in {you}’s ear during the mother-in-law’s speech", sv:"viska snusk i {you}s öra mitt under svärmors tal" },
+  { id:"c-420", mood:"spicy", type:"gp", en:"pretending to be asleep to get out of it", sv:"låtsas sova för att slippa" },
+  { id:"c-421", mood:"spicy", type:"gp", en:"being tied up with a tie last worn at a wedding in 2014", sv:"bli bunden med en slips från ett bröllop 2014" },
+  { id:"c-422", mood:"spicy", type:"gp", en:"christening every room in the house, boiler room included", sv:"inviga varje rum i huset, inklusive pannrummet" },
+  { id:"c-423", mood:"spicy", type:"gp", en:"“accidentally” dropping the towel by an open window", sv:"”råka” tappa handduken framför ett öppet fönster" },
+  { id:"c-424", mood:"spicy", type:"gp", en:"going commando to a family dinner", sv:"gå utan underkläder på släktmiddag" },
+  { id:"c-425", mood:"mix", type:"gp", en:"googling “is it normal to”", sv:"googla ”är det normalt att”" },
+  { id:"c-426", mood:"mix", type:"gp", en:"stalking an ex on LinkedIn", sv:"stalka sitt ex på LinkedIn" },
+  { id:"c-427", mood:"mix", type:"gp", en:"practicing the seductive look in the hallway mirror", sv:"öva förförblicken i hallspegeln" },
+  { id:"c-428", mood:"spicy", type:"gp", en:"faking it well enough to deserve an Oscar", sv:"fejka så bra att det förtjänar en Guldbagge" },
+  { id:"c-429", mood:"spicy", type:"gp", en:"falling asleep halfway through", sv:"somna mitt i" },
+  { id:"c-430", mood:"spicy", type:"gp", en:"suggesting “a quickie” with one eye on the clock", sv:"föreslå ”en snabbis” med ett öga på klockan" },
+  { id:"c-431", mood:"spicy", type:"gp", en:"drawing the curtains in the middle of the day", sv:"dra för gardinerna mitt på dagen" },
+  { id:"c-432", mood:"spicy", type:"gp", en:"showering together “for the environment”", sv:"duscha tillsammans ”för miljöns skull”" },
+  { id:"c-433", mood:"mix", type:"gp", en:"dressing up as something that needs explaining", sv:"klä ut sig till något som kräver en förklaring" },
+  { id:"c-434", mood:"spicy", type:"gp", en:"being called “boss” at home too", sv:"bli kallad ”chefen” hemma också" },
+  { id:"c-435", mood:"mix", type:"gp", en:"being hand-fed chips like a Roman emperor", sv:"bli matad med chips som en romersk kejsare" },
+  { id:"c-436", mood:"spicy", type:"gp", en:"putting on “the playlist” and dimming the lights like a realtor before a viewing", sv:"sätta på ”spellistan” och dimma ljuset som en mäklare inför visning" },
+  { id:"c-437", mood:"spicy", type:"gp", en:"shaving in places that don’t show at work", sv:"raka sig på ställen som inte syns på jobbet" },
+  { id:"c-438", mood:"spicy", type:"gp", en:"reading a dirty book aloud in a newsreader voice", sv:"läsa högt ur en snuskig bok med nyhetsuppläsarröst" },
+  { id:"c-439", mood:"spicy", type:"gp", en:"spooning and pretending it isn’t leading anywhere", sv:"ligga sked och låtsas att det inte leder någonstans" },
+  { id:"c-440", mood:"mix", type:"gp", en:"eavesdropping on the neighbors and giving scores", sv:"tjuvlyssna på grannarna och sätta betyg" },
+  { id:"c-441", mood:"spicy", type:"gp", en:"doing it on a beach and finding sand for a week", sv:"göra det på en strand och hitta sand i en vecka" },
+  { id:"c-442", mood:"spicy", type:"gp", en:"trying on {you}’s underwear when nobody’s home", sv:"prova {you}s underkläder när ingen är hemma" },
+  { id:"c-443", mood:"mix", type:"gp", en:"pinching {you}’s butt in the queue at the liquor store", sv:"nypa {you} i rumpan i kön på Systemet" },
+  { id:"c-444", mood:"spicy", type:"gp", en:"answering the phone mid-way and sounding completely normal", sv:"svara i telefon mitt i och låta helt normal" },
+  { id:"c-445", mood:"spicy", type:"qf", en:"shh, your parents can hear", sv:"tyst, dina föräldrar hör" },
+  { id:"c-446", mood:"mix", type:"qf", en:"not a word about this at Christmas", sv:"vi säger inget om det här på midsommar" },
+  { id:"c-447", mood:"spicy", type:"qf", en:"a bit more to the left", sv:"lite mer åt vänster" },
+  { id:"c-448", mood:"spicy", type:"qf", en:"that never usually happens", sv:"det där brukar aldrig hända" },
+  { id:"c-449", mood:"spicy", type:"qf", en:"does it count if it’s at a conference?", sv:"räknas det om man är på konferens?" },
+  { id:"c-450", mood:"mix", type:"qf", en:"I saw it online", sv:"jag har sett det på nätet" },
+  { id:"c-451", mood:"spicy", type:"qf", en:"nearly done? My show’s about to start", sv:"blir du klar snart? Mello börjar" },
+  { id:"c-452", mood:"spicy", type:"qf", en:"that’s not how it looked in the movie", sv:"det var inte så det såg ut i filmen" },
+  { id:"c-453", mood:"mix", type:"qf", en:"don’t ask, just hold this", sv:"fråga inte, håll bara i den här" },
+  { id:"c-454", mood:"spicy", type:"qf", en:"harder. No, not that hard.", sv:"hårdare. Nej, inte så hårt." },
+  { id:"c-455", mood:"spicy", type:"qf", en:"at least I came on time", sv:"jag kom i alla fall i tid" },
+  { id:"c-456", mood:"mix", type:"qf", en:"is this even legal here?", sv:"är det här ens lagligt i Sverige?" },
+  { id:"c-457", mood:"mix", type:"qf", en:"please, say it in Norwegian", sv:"snälla, säg det på norska" },
+  { id:"c-458", mood:"mix", type:"qf", en:"take me as I am: tired", sv:"ta mig som jag är: trött" },
+  { id:"c-459", mood:"mix", type:"qf", en:"it’s not the size, it’s the parking", sv:"det är inte storleken, det är parkeringen" },
+  { id:"c-460", mood:"spicy", type:"qf", en:"missionary, please. Bad knee", sv:"missionären, tack. Jag har ont i ett knä" },
+  { id:"c-461", mood:"spicy", type:"qf", en:"thanks for last night, regards to the family", sv:"tack för i natt, hälsa hem" },
+  { id:"c-462", mood:"spicy", type:"qf", en:"oh, is that thing on?", sv:"oj, är den på?" },
+  { id:"c-463", mood:"spicy", type:"qf", en:"come to bed, I’ve warmed your side", sv:"kom och lägg dig, jag har värmt din sida" },
+  { id:"c-464", mood:"mix", type:"qf", en:"you’re hottest when you’re not trying", sv:"du är snyggast när du inte försöker" },
+  { id:"c-465", mood:"spicy", type:"ap", en:"in the mood but lazy", sv:"sugen men lat" },
+  { id:"c-466", mood:"spicy", type:"ap", en:"ready in four minutes, done in five", sv:"redo på fyra minuter, klar på fem" },
+  { id:"c-467", mood:"spicy", type:"ap", en:"loud enough to get a letter from the housing association", sv:"högljudd nog att få brev från föreningen" },
+  { id:"c-468", mood:"spicy", type:"ap", en:"more ambitious than flexible", sv:"mer ambitiös än vig" },
+  { id:"c-469", mood:"spicy", type:"ap", en:"prim for ten minutes, then unstoppable", sv:"pryd i tio minuter, sedan ohejdbar" },
+  { id:"c-470", mood:"mix", type:"ap", en:"generous with promises, stingy on delivery", sv:"generös med löften, snål med leverans" },
+  { id:"c-471", mood:"spicy", type:"ap", en:"pantsless ahead of schedule", sv:"byxlös i förtid" },
+  { id:"c-472", mood:"spicy", type:"ap", en:"more obedient than you’d think", sv:"lydigare än man kunde tro" },
+  { id:"c-473", mood:"spicy", type:"ap", en:"bossy in a way people pay good money for", sv:"bestämd på ett sätt som folk betalar för" },
+  { id:"c-474", mood:"mix", type:"ap", en:"prepared, with a towel", sv:"förberedd, med handduk" },
+  { id:"c-475", mood:"mix", type:"ap", en:"cuddly to the point of trespassing", sv:"kelsjuk på gränsen till påträngande" }
 ];
 
 var TYPE_LABELS = { np: 'Thing', gp: 'Activity', qf: 'Quote', ap: 'Description' };
@@ -1041,7 +1214,9 @@ function saveState() {
 function sub(text) {
   var p1 = document.getElementById('p1name').value || 'Player 1';
   var p2 = document.getElementById('p2name').value || 'Player 2';
-  return text.replace(/\{p1\}/g, p1).replace(/\{p2\}/g, p2);
+  // {me}/{you} (Gissa partnern): preview with P1 as the answerer, P2 as the guesser
+  return text.replace(/\{p1\}/g, p1).replace(/\{p2\}/g, p2)
+             .replace(/\{me\}/g, p1).replace(/\{you\}/g, p2);
 }
 
 function allAnswers() {
@@ -1340,6 +1515,9 @@ function pickNextCombo(stats) {
     var rated = candidateRatedMap();
     var fresh = cand.filter(function(x) { return !rated[x.c.id]; });
     var pool = fresh.length ? fresh : cand;
+    // Gissa partnern: deal candidates against the {me}-questions first
+    var mePool = pool.filter(function(x) { return PROMPTS[x.pi].en.indexOf('{me}') !== -1; });
+    if (mePool.length) pool = mePool;
     return pool[Math.floor(Math.random() * pool.length)];
   }
   var deck = unratedDeckCombos(excludePi);
@@ -1382,6 +1560,7 @@ function renderReview() {
   document.getElementById('review-type').textContent =
     (TYPE_LABELS[a.type] || a.type) + ' · ' + (currentCombo.kind === 'deck' ? 'deck #' + currentCombo.ai : a.id + ' · new');
   document.getElementById('review-sentence').innerHTML = buildSentence(p.en, a.en);
+  document.getElementById('review-sentence-sv').innerHTML = (p.sv && a.sv) ? buildSentence(p.sv, a.sv) : '';
 
   // inline context: why this combo is being dealt + what we know about the answer
   var ps = stats.prompts[currentCombo.pi];
