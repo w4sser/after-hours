@@ -1207,6 +1207,14 @@ function dealHandCards(n, accepts, skip) {
   return hand;
 }
 
+// index.html?nya → play only the newest batch (cards tagged b:6)
+var NEW_ONLY = /[?&]nya\b/.test(location.search);
+function onlyNew(arr) {
+  if (!NEW_ONLY) return arr;
+  var f = arr.filter(function(c) { return c.b === 6; });
+  return f.length >= 5 ? f : arr;
+}
+
 function initHandMode(mood) {
   currentMood = mood || 'mix';
   var filterCards = function(arr) {
@@ -1214,8 +1222,8 @@ function initHandMode(mood) {
     var filtered = arr.filter(function(c){ return c.mood === mood || c.mood === 'mix'; });
     return filtered.length >= 5 ? filtered : arr.slice();
   };
-  handState.promptPool = filterCards(PROMPTS);
-  handState.answerPool = filterCards(ANSWERS);
+  handState.promptPool = filterCards(onlyNew(PROMPTS));
+  handState.answerPool = filterCards(onlyNew(ANSWERS));
   handState.promptDeck = shuffle(handState.promptPool.slice());
   handState.answerDeck = shuffle(handState.answerPool.slice());
   handState.scores = { p1: 0, p2: 0 };
