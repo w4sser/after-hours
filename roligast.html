@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>After Hours · Roligast vinner</title>
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: #111111;
+  background-image: radial-gradient(ellipse 70% 55% at 50% 40%, #232220 0%, #111111 70%);
+  background-attachment: fixed;
+  color: #EDE0C8; min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; cursor: pointer; -webkit-appearance: none; border: none; }
+.wrap { max-width: 480px; margin: 0 auto; padding: 24px 18px 48px; display: flex; flex-direction: column; gap: 14px; }
+.hidden { display: none !important; }
+h1 { font-family: 'Anton', sans-serif; font-size: 40px; letter-spacing: 1px; text-transform: uppercase; text-align: center; line-height: 1.05; }
+h2 { font-family: 'Anton', sans-serif; font-size: 26px; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+.sub { font-size: 13px; color: #9A8E7E; text-align: center; line-height: 1.55; }
+.label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #7A6E62; }
+.topbar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9A8E7E; }
+.topbar button { background: none; color: #7A6E62; font-size: 13px; }
+input[type=text] {
+  width: 100%; padding: 14px; border-radius: 12px; font-size: 16px; font-family: inherit;
+  background: rgba(237,224,200,0.05); border: 1px solid rgba(237,224,200,0.15); color: #EDE0C8;
+}
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+.chip-btn {
+  padding: 12px; border-radius: 12px; font-size: 14px; color: #EDE0C8;
+  background: rgba(237,224,200,0.04); border: 1px solid rgba(237,224,200,0.14);
+}
+.chip-btn.on { background: #EDE0C8; color: #111; font-weight: 700; }
+.btn {
+  width: 100%; padding: 16px; border-radius: 14px; font-family: 'Anton', sans-serif;
+  font-size: 18px; letter-spacing: 1.5px; text-transform: uppercase; background: #EDE0C8; color: #111;
+}
+.btn:disabled { opacity: 0.3; }
+.btn.ghost { background: transparent; color: #EDE0C8; border: 1px solid rgba(237,224,200,0.25); font-size: 15px; }
+.prompt {
+  background: #0A0A0A; border: 1px solid rgba(237,224,200,0.25); border-radius: 16px;
+  padding: 22px 20px; font-size: 21px; font-weight: 700; line-height: 1.35; color: #F5EDD8;
+}
+.blank { display: inline-block; min-width: 70px; border-bottom: 3px solid #E8B04A; margin: 0 2px; }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.card {
+  text-align: left; padding: 14px 16px; border-radius: 12px; font-size: 16px; font-weight: 500; line-height: 1.35;
+  background: #F5EDD8; color: #151210; border: 3px solid transparent;
+}
+.card.sel { border-color: #E8B04A; box-shadow: 0 0 0 3px rgba(232,176,74,0.35); }
+.combo {
+  text-align: left; padding: 16px; border-radius: 14px; font-size: 17px; line-height: 1.45;
+  background: rgba(237,224,200,0.05); color: #EDE0C8; border: 2px solid rgba(237,224,200,0.12);
+}
+.combo b { color: #111; background: #F5EDD8; padding: 1px 6px; border-radius: 5px; font-weight: 700;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.combo.sel { border-color: #E8B04A; }
+.combo.win { border-color: #E8B04A; background: rgba(232,176,74,0.10); }
+.combo .who { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #9A8E7E; letter-spacing: 1px; text-transform: uppercase; }
+.laugh { font-size: 22px; padding: 4px 12px; border-radius: 20px; background: rgba(237,224,200,0.06); border: 1px solid rgba(237,224,200,0.15); filter: grayscale(1); opacity: 0.55; }
+.laugh.on { filter: none; opacity: 1; background: rgba(232,176,74,0.2); border-color: #E8B04A; }
+.score { display: flex; justify-content: center; gap: 18px; font-family: 'Anton', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.score span { opacity: 0.85; }
+.big-emoji { font-size: 54px; text-align: center; }
+.result { font-family: 'Anton', sans-serif; font-size: 24px; text-align: center; letter-spacing: 1px; text-transform: uppercase; color: #E8B04A; }
+.small-link { background: none; color: #7A6E62; font-size: 13px; text-decoration: underline; }
+.log { font-size: 12px; color: #7A6E62; text-align: center; line-height: 1.6; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #EDE0C8; color: #111; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <div id="sStart" class="wrap" style="padding:0">
+    <div class="topbar"><a href="index.html" style="color:#7A6E62;font-size:13px;text-decoration:none">&#8592; After Hours</a><button onclick="toggleLang()" id="langBtn">EN</button></div>
+    <h1 id="tTitle"></h1>
+    <div class="sub" id="tRules"></div>
+    <div class="label" id="tNames"></div>
+    <div class="row"><input type="text" id="n1" maxlength="16"><input type="text" id="n2" maxlength="16"></div>
+    <div class="label" id="tDeck"></div>
+    <div class="row" id="deckBtns"></div>
+    <div class="label" id="tTarget"></div>
+    <div class="row" id="targetBtns"></div>
+    <button class="btn" onclick="startGame()" id="tStart"></button>
+    <div class="log" id="logInfo"></div>
+    <div class="row"><button class="small-link" onclick="copyLog()" id="tCopy"></button><button class="small-link" onclick="clearLog()" id="tClear"></button></div>
+  </div>
+
+  <!-- PASS -->
+  <div id="sPass" class="wrap hidden" style="padding:0">
+    <div class="topbar"><button onclick="quit()" id="tQuit1"></button><div id="scoreTop1"></div></div>
+    <div style="height:8vh"></div>
+    <div class="big-emoji">🤫</div>
+    <h2 id="passTitle"></h2>
+    <div class="sub" id="passSub"></div>
+    <div style="height:4vh"></div>
+    <button class="btn" onclick="passReady()" id="tReady"></button>
+  </div>
+
+  <!-- PLAY (pick from hand) -->
+  <div id="sPlay" class="wrap hidden" style="padding:0">
+    <div class="topbar"><button onclick="quit()" id="tQuit2"></button><div id="scoreTop2"></div></div>
+    <div class="prompt" id="playPrompt"></div>
+    <div class="label" id="playLabel"></div>
+    <div class="cards" id="hand"></div>
+    <button class="btn" id="playBtn" onclick="playCard()" disabled></button>
+    <button class="small-link" id="mulliganBtn" onclick="mulligan()"></button>
+  </div>
+
+  <!-- JUDGE -->
+  <div id="sJudge" class="wrap hidden" style="padding:0">
+    <div class="topbar"><button onclick="quit()" id="tQuit3"></button><div id="scoreTop3"></div></div>
+    <div class="label" id="judgeLabel"></div>
+    <div class="cards" id="combos"></div>
+    <button class="btn" id="judgeBtn" onclick="judgePick()" disabled></button>
+  </div>
+
+  <!-- REVEAL -->
+  <div id="sReveal" class="wrap hidden" style="padding:0">
+    <div class="topbar"><button onclick="quit()" id="tQuit4"></button><div></div></div>
+    <div class="result" id="revealResult"></div>
+    <div class="score" id="revealScore"></div>
+    <div class="label" id="laughLabel"></div>
+    <div class="cards" id="revealCombos"></div>
+    <button class="btn" id="nextBtn" onclick="nextRound()"></button>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="cards-roligast.js"></script>
+<script>
+// ── ROLIGAST VINNER ──
+// Two-player Cards Against Humanity variant ("Rando Cardrissian" house rule).
+// Roles alternate. The player holds 7 cards and plays one; two random cards are added.
+// The judge picks the funniest of the three without knowing which is the partner's.
+// Judge picks the partner's card → partner +1. Judge picks a random card → Rando +1.
+// After each round, 😂 marks the combos that got a laugh; the log is exported for card culling.
+
+var LOG_KEY = 'after-hours-roligast-log';
+var HAND_SIZE = 7;
+
+var T = {
+  sv: {
+    title: 'Roligast<br>vinner',
+    rules: 'Turas om att döma. Den som spelar har 7 kort och lägger det roligaste. Spelet lägger till två slumpkort. Domaren väljer det roligaste utan att veta vems det är. Prick på partnerns kort = poäng till partnern. Väljer domaren ett slumpkort får <b>Rando</b> poängen.',
+    names: 'Spelare', deck: 'Kortlek', target: 'Spela till', start: 'Starta',
+    copy: 'Kopiera logg', clear: 'Rensa logg', quit: '← Avsluta',
+    logInfo: function(r, l) { return r ? (r + ' loggade rundor · ' + l + ' 😂') : 'Ingen logg ännu. 😂 efter varje runda hamnar här.'; },
+    ready: 'Jag är redo',
+    passPlay: function(n) { return 'Ge telefonen till ' + n; },
+    passPlaySub: function(j) { return 'Välj ditt roligaste kort. ' + j + ' får inte titta.'; },
+    passJudge: function(n) { return 'Ge telefonen till ' + n; },
+    passJudgeSub: 'Du dömer. Läs upp alla tre högt och välj den roligaste.',
+    playLabel: 'Välj ditt roligaste kort', play: 'Lägg kortet',
+    mulligan: 'Byt hela handen (en gång per match)', mulliganUsed: 'Handen är redan bytt den här matchen',
+    judgeLabel: 'Läs upp alla tre. Vilken är roligast?', judge: 'Den här är roligast',
+    partnerWon: function(n) { return n + ' får poängen!'; },
+    randoWon: 'Rando vann rundan. Skäms.',
+    laughLabel: 'Tryck 😂 på allt som fick er att skratta',
+    next: 'Nästa runda', again: 'Spela igen',
+    gameWon: function(n) { return '🏆 ' + n + ' vinner matchen'; },
+    randoGame: '🤖 Rando vann matchen. Ni borde skämmas.',
+    whoPartner: function(n) { return 'Lagt av ' + n; }, whoRando: 'Rando (slumpkort)',
+    copied: 'Loggen är kopierad. Klistra in den i chatten.', cleared: 'Loggen är rensad.',
+    confirmClear: 'Rensa hela loggen?', confirmQuit: 'Avsluta matchen?',
+    p1: 'Spelare 1', p2: 'Spelare 2'
+  },
+  en: {
+    title: 'Funniest<br>wins',
+    rules: 'Take turns judging. The player holds 7 cards and plays the funniest one. The game adds two random cards. The judge picks the funniest without knowing whose it is. Pick the partner’s card and the partner scores. Pick a random card and <b>Rando</b> scores.',
+    names: 'Players', deck: 'Deck', target: 'Play to', start: 'Start',
+    copy: 'Copy log', clear: 'Clear log', quit: '← Quit',
+    logInfo: function(r, l) { return r ? (r + ' logged rounds · ' + l + ' 😂') : 'No log yet. 😂 after each round ends up here.'; },
+    ready: 'I’m ready',
+    passPlay: function(n) { return 'Hand the phone to ' + n; },
+    passPlaySub: function(j) { return 'Pick your funniest card. ' + j + ' can’t look.'; },
+    passJudge: function(n) { return 'Hand the phone to ' + n; },
+    passJudgeSub: 'You’re judging. Read all three out loud and pick the funniest.',
+    playLabel: 'Pick your funniest card', play: 'Play this card',
+    mulligan: 'Swap your whole hand (once per game)', mulliganUsed: 'Hand already swapped this game',
+    judgeLabel: 'Read all three out loud. Which is funniest?', judge: 'This one’s funniest',
+    partnerWon: function(n) { return n + ' scores!'; },
+    randoWon: 'Rando won the round. Shame.',
+    laughLabel: 'Tap 😂 on everything that made you laugh',
+    next: 'Next round', again: 'Play again',
+    gameWon: function(n) { return '🏆 ' + n + ' wins the game'; },
+    randoGame: '🤖 Rando won the game. You should be ashamed.',
+    whoPartner: function(n) { return 'Played by ' + n; }, whoRando: 'Rando (random card)',
+    copied: 'Log copied. Paste it into the chat.', cleared: 'Log cleared.',
+    confirmClear: 'Clear the whole log?', confirmQuit: 'Quit this game?',
+    p1: 'Player 1', p2: 'Player 2'
+  }
+};
+
+var lang = 'sv';
+var deckKey = /[?&]deck=cah\b/.test(location.search) ? 'cah' : 'ny';
+var target = 5;
+var G = null; // game state
+
+function t() { return T[lang]; }
+function deck() { return ROLIGAST_DECKS[deckKey]; }
+function cardLang() { return deck().langs.indexOf(lang) !== -1 ? lang : deck().langs[0]; }
+function txt(card) { return card[cardLang()]; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function range(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
+function name(k) { return k === 'rando' ? 'Rando' : (G.names[k]); }
+function other(k) { return k === 'p1' ? 'p2' : 'p1'; }
+
+function show(id) {
+  ['sStart', 'sPass', 'sPlay', 'sJudge', 'sReveal'].forEach(function(s) {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  var el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  setTimeout(function() { el.classList.remove('show'); }, 2200);
+}
+
+// ── prompt rendering ──
+function promptHtml(p) {
+  return esc(txt(p)).replace(/___/g, '<span class="blank"></span>');
+}
+function comboHtml(p, a) {
+  var pt = txt(p), at = txt(a);
+  if (pt.indexOf('___') === -1) return esc(pt) + '<br><b>' + esc(at) + '</b>';
+  var inner = at.replace(/\.$/, '');
+  var before = pt.slice(0, pt.indexOf('___')).replace(/\s+$/, '');
+  var sentenceStart = before === '' || /[.!?“”"]$/.test(before);
+  if (!sentenceStart) inner = lowerFirst(inner);
+  return esc(pt).replace(/___/g, '<b>' + esc(inner) + '</b>');
+}
+
+// Lowercase the card's first letter mid-sentence, but keep names, acronyms and ALL CAPS.
+var KEEP_CAPS = ['Mom', 'Grandma', 'Grandpa', 'Satan', 'Donald', 'Gary', 'Doris', 'Captain', 'Big', 'Norwegians', 'Danes',
+  'Kalle', 'Hemnet', 'Skatteverket', 'Östersjön', 'Kapten', 'Allsång', 'Gunnel', 'Melodifestivalen', 'Harry', 'Jesus'];
+function lowerFirst(s) {
+  var first = s.split(/[\s’',.!?]/)[0];
+  if (KEEP_CAPS.indexOf(first) !== -1) return s;
+  if (first.length > 1 && first.charAt(1) === first.charAt(1).toUpperCase() && /[A-ZÅÄÖ]/.test(first.charAt(1))) return s;
+  return s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+// ── storage ──
+function loadLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { return []; } }
+function saveLog(l) { try { localStorage.setItem(LOG_KEY, JSON.stringify(l)); } catch (e) {} }
+function loadNames() { try { return JSON.parse(localStorage.getItem('ah_players')) || {}; } catch (e) { return {}; } }
+function saveNames(p) { try { localStorage.setItem('ah_players', JSON.stringify(p)); } catch (e) {} }
+
+// ── start screen ──
+function renderStart() {
+  var s = t();
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang === 'sv' ? 'EN' : 'SV';
+  document.getElementById('tTitle').innerHTML = s.title;
+  document.getElementById('tRules').innerHTML = s.rules;
+  document.getElementById('tNames').textContent = s.names;
+  document.getElementById('tDeck').textContent = s.deck;
+  document.getElementById('tTarget').textContent = s.target;
+  document.getElementById('tStart').textContent = s.start;
+  document.getElementById('tCopy').textContent = s.copy;
+  document.getElementById('tClear').textContent = s.clear;
+  document.getElementById('n1').placeholder = s.p1;
+  document.getElementById('n2').placeholder = s.p2;
+  document.getElementById('deckBtns').innerHTML = Object.keys(ROLIGAST_DECKS).map(function(k) {
+    return '<button class="chip-btn' + (k === deckKey ? ' on' : '') + '" onclick="setDeck(\'' + k + '\')">' + esc(ROLIGAST_DECKS[k].name[lang]) + '</button>';
+  }).join('');
+  document.getElementById('targetBtns').innerHTML = [3, 5, 7].map(function(n) {
+    return '<button class="chip-btn' + (n === target ? ' on' : '') + '" onclick="setTarget(' + n + ')">' + n + '</button>';
+  }).join('');
+  var log = loadLog(), laughs = 0;
+  log.forEach(function(e) { laughs += (e.laughs || []).length; });
+  document.getElementById('logInfo').textContent = s.logInfo(log.length, laughs);
+}
+function setDeck(k) { deckKey = k; renderStart(); }
+function setTarget(n) { target = n; renderStart(); }
+function toggleLang() { lang = lang === 'sv' ? 'en' : 'sv'; renderStart(); }
+
+// ── game ──
+function drawAnswer() {
+  if (G.answerDeck.length === 0) {
+    var inUse = G.hands.p1.concat(G.hands.p2);
+    G.answerDeck = shuffle(range(deck().answers.length).filter(function(i) { return inUse.indexOf(i) === -1; }));
+  }
+  return G.answerDeck.pop();
+}
+function drawPrompt() {
+  if (G.promptDeck.length === 0) G.promptDeck = shuffle(range(deck().prompts.length));
+  return G.promptDeck.pop();
+}
+function fillHand(k) { while (G.hands[k].length < HAND_SIZE) G.hands[k].push(drawAnswer()); }
+
+function startGame() {
+  var names = { p1: document.getElementById('n1').value.trim(), p2: document.getElementById('n2').value.trim() };
+  saveNames(names);
+  G = {
+    names: { p1: names.p1 || t().p1, p2: names.p2 || t().p2 },
+    deck: deckKey, target: target,
+    scores: { p1: 0, p2: 0, rando: 0 },
+    round: 0, hands: { p1: [], p2: [] }, mulled: { p1: false, p2: false },
+    answerDeck: shuffle(range(deck().answers.length)), promptDeck: shuffle(range(deck().prompts.length))
+  };
+  fillHand('p1'); fillHand('p2');
+  nextRound();
+}
+
+function nextRound() {
+  if (G.over) { startGame(); return; }
+  G.round++;
+  G.judge = G.round % 2 === 1 ? 'p2' : 'p1';
+  G.player = other(G.judge);
+  G.prompt = drawPrompt();
+  G.sel = null; G.played = null; G.combos = null; G.pick = null; G.logIdx = null;
+  G.phase = 'pass-play';
+  renderPass();
+}
+
+function scoreLine() {
+  return esc(G.names.p1) + ' ' + G.scores.p1 + ' · ' + esc(G.names.p2) + ' ' + G.scores.p2 + ' · Rando ' + G.scores.rando;
+}
+function setTop() {
+  ['scoreTop1', 'scoreTop2', 'scoreTop3'].forEach(function(id) { document.getElementById(id).innerHTML = scoreLine(); });
+  ['tQuit1', 'tQuit2', 'tQuit3', 'tQuit4'].forEach(function(id) { document.getElementById(id).textContent = t().quit; });
+}
+
+function renderPass() {
+  var s = t(); setTop();
+  if (G.phase === 'pass-play') {
+    document.getElementById('passTitle').textContent = s.passPlay(name(G.player));
+    document.getElementById('passSub').textContent = s.passPlaySub(name(G.judge));
+  } else {
+    document.getElementById('passTitle').textContent = s.passJudge(name(G.judge));
+    document.getElementById('passSub').textContent = s.passJudgeSub;
+  }
+  document.getElementById('tReady').textContent = s.ready;
+  show('sPass');
+}
+function passReady() {
+  if (G.phase === 'pass-play') { G.phase = 'play'; renderPlay(); }
+  else { G.phase = 'judge'; renderJudge(); }
+}
+
+function renderPlay() {
+  var s = t(), d = deck(); setTop();
+  document.getElementById('playPrompt').innerHTML = promptHtml(d.prompts[G.prompt]);
+  document.getElementById('playLabel').textContent = s.playLabel;
+  document.getElementById('hand').innerHTML = G.hands[G.player].map(function(ai, j) {
+    return '<button class="card' + (G.sel === j ? ' sel' : '') + '" onclick="selCard(' + j + ')">' + esc(txt(d.answers[ai])) + '</button>';
+  }).join('');
+  var pb = document.getElementById('playBtn'); pb.textContent = s.play; pb.disabled = G.sel === null;
+  var mb = document.getElementById('mulliganBtn');
+  mb.textContent = G.mulled[G.player] ? s.mulliganUsed : s.mulligan;
+  mb.disabled = G.mulled[G.player];
+  show('sPlay');
+}
+function selCard(j) { G.sel = j; renderPlay(); }
+function mulligan() {
+  if (G.mulled[G.player]) return;
+  G.mulled[G.player] = true; G.hands[G.player] = []; G.sel = null;
+  fillHand(G.player); renderPlay();
+}
+function playCard() {
+  if (G.sel === null) return;
+  var hand = G.hands[G.player];
+  G.played = hand.splice(G.sel, 1)[0];
+  fillHand(G.player);
+  var exclude = G.hands.p1.concat(G.hands.p2, [G.played]);
+  var randos = [];
+  while (randos.length < 2) {
+    var a = drawAnswer();
+    if (exclude.indexOf(a) === -1 && randos.indexOf(a) === -1) randos.push(a);
+  }
+  G.combos = shuffle([{ a: G.played, who: G.player }, { a: randos[0], who: 'rando' }, { a: randos[1], who: 'rando' }]);
+  G.phase = 'pass-judge';
+  renderPass();
+}
+
+function renderJudge() {
+  var s = t(), d = deck(); setTop();
+  document.getElementById('judgeLabel').textContent = s.judgeLabel;
+  document.getElementById('combos').innerHTML = G.combos.map(function(c, j) {
+    return '<button class="combo' + (G.pick === j ? ' sel' : '') + '" onclick="selCombo(' + j + ')">' + comboHtml(d.prompts[G.prompt], d.answers[c.a]) + '</button>';
+  }).join('');
+  var jb = document.getElementById('judgeBtn'); jb.textContent = s.judge; jb.disabled = G.pick === null;
+  show('sJudge');
+}
+function selCombo(j) { G.pick = j; renderJudge(); }
+function judgePick() {
+  if (G.pick === null) return;
+  var winner = G.combos[G.pick].who;
+  G.scores[winner === 'rando' ? 'rando' : winner]++;
+  var d = deck(), cl = cardLang();
+  var log = loadLog();
+  log.push({
+    t: Date.now(), deck: G.deck, lang: cl,
+    p: G.prompt, prompt: d.prompts[G.prompt][cl],
+    cards: G.combos.map(function(c) { return { a: c.a, text: d.answers[c.a][cl], cat: d.answers[c.a].c || '', who: c.who === 'rando' ? 'rando' : 'player' }; }),
+    picked: G.pick, laughs: []
+  });
+  saveLog(log); G.logIdx = log.length - 1;
+  var best = Math.max(G.scores.p1, G.scores.p2, G.scores.rando);
+  G.over = best >= G.target;
+  G.phase = 'reveal';
+  renderReveal();
+}
+
+function renderReveal() {
+  var s = t(), d = deck();
+  var winner = G.combos[G.pick].who;
+  var res;
+  if (G.over) {
+    res = G.scores.rando >= G.target ? s.randoGame : s.gameWon(name(G.scores.p1 >= G.target ? 'p1' : 'p2'));
+  } else {
+    res = winner === 'rando' ? s.randoWon : s.partnerWon(name(winner));
+  }
+  document.getElementById('revealResult').textContent = res;
+  document.getElementById('revealScore').innerHTML =
+    '<span>' + esc(G.names.p1) + ' ' + G.scores.p1 + '</span><span>' + esc(G.names.p2) + ' ' + G.scores.p2 + '</span><span>Rando ' + G.scores.rando + '</span>';
+  document.getElementById('laughLabel').textContent = s.laughLabel;
+  document.getElementById('tQuit4').textContent = s.quit;
+  var entry = loadLog()[G.logIdx] || { laughs: [] };
+  document.getElementById('revealCombos').innerHTML = G.combos.map(function(c, j) {
+    var on = entry.laughs.indexOf(j) !== -1;
+    return '<div class="combo' + (j === G.pick ? ' win' : '') + '">' + comboHtml(d.prompts[G.prompt], d.answers[c.a]) +
+      '<div class="who"><span>' + (j === G.pick ? '★ ' : '') + (c.who === 'rando' ? s.whoRando : s.whoPartner(name(c.who))) + '</span>' +
+      '<button class="laugh' + (on ? ' on' : '') + '" onclick="toggleLaugh(' + j + ')">😂</button></div></div>';
+  }).join('');
+  document.getElementById('nextBtn').textContent = G.over ? s.again : s.next;
+  show('sReveal');
+}
+function toggleLaugh(j) {
+  var log = loadLog(), e = log[G.logIdx]; if (!e) return;
+  var i = e.laughs.indexOf(j);
+  if (i === -1) e.laughs.push(j); else e.laughs.splice(i, 1);
+  saveLog(log); renderReveal();
+}
+
+function quit() {
+  if (!confirmSafe(t().confirmQuit)) return;
+  G = null; renderStart(); show('sStart');
+}
+function confirmSafe(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
+
+// ── log export ──
+function copyLog() {
+  var text = JSON.stringify({ app: 'after-hours-roligast', v: 1, log: loadLog() });
+  var done = function() { toast(t().copied); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function() { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+  ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+}
+function clearLog() {
+  if (!confirmSafe(t().confirmClear)) return;
+  saveLog([]); renderStart(); toast(t().cleared);
+}
+
+(function init() {
+  var n = loadNames();
+  document.getElementById('n1').value = n.p1 || '';
+  document.getElementById('n2').value = n.p2 || '';
+  if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+  renderStart();
+})();
+</script>
+</body>
+</html>
